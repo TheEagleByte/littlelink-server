@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS yarn-base
+FROM node:26.14.0-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS yarn-base
 # Node 25+ images no longer bundle Corepack or Yarn, so install Yarn Classic for the build stages.
 RUN npm install --global --no-audit --no-fund yarn@1.22.22
 
@@ -29,7 +29,7 @@ RUN rm -rf \
     .next/standalone/node_modules/@img/sharp-libvips-linux-* \
     .next/standalone/node_modules/@img/sharp-linux-*
 
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+FROM node:26.14.0-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
 WORKDIR /usr/src/app
 ENV NODE_ENV=production
 ENV HOSTNAME=0.0.0.0
