@@ -80,6 +80,8 @@ jobs:
           push: false
           tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
           provenance: false     # Kyverno resolves tag->digest and expects an image, not an index
+          # Busts the cache for the runtime `apk upgrade` layer only (see the Dockerfile).
+          build-args: APK_UPGRADE_RUN=${{ github.run_id }}-${{ github.run_attempt }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

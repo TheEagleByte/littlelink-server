@@ -35,6 +35,13 @@ ENV NODE_ENV=production
 ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 ENV NEXT_TELEMETRY_DISABLED=1
+# The digest-pinned base freezes Alpine's packages at the image's build date, so OS CVEs that Alpine
+# has already fixed pile up and fail the Trivy gate (Dec 2 2026: busybox CVE-2026-140044 and OpenSSL
+# CVE-2026-107494 / -124709). Upgrade them here, on every release build: the workflow passes its run
+# id, and a new ARG value is a cache miss for this RUN, so a cached copy of this layer can't keep the
+# old packages. Same approach as cspa-website and wilkesengineering.
+ARG APK_UPGRADE_RUN=local
+RUN echo "apk upgrade for build ${APK_UPGRADE_RUN}" && apk upgrade --no-cache
 # Strip npm and corepack from the runtime image. Nothing here runs them -- the entrypoint is
 # `node server.js` and every install happened in earlier stages. npm vendors its own dependency
 # tree, which scanners flag even though it is never executed; removing it beats suppressing them.
