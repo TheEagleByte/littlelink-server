@@ -72,9 +72,10 @@
       "automerge": false
     },
     {
-      "description": "Keep the Playwright test runner and the e2e container image (full-env-e2e.yml) in one PR. The runner looks for browsers built for its own version, so bumping @playwright/test alone fails e2e with 'Executable doesn't exist' (PR 13, Nov 2026). Same groupName as Renovate's playwright monorepo group, so the existing branch picks the image up.",
+      "description": "Keep the Playwright test runner and the e2e container image (full-env-e2e.yml) in one PR. The runner looks for browsers built for its own version, so bumping @playwright/test alone fails e2e with 'Executable doesn't exist' (PR 13, Nov 2026). Same groupName as Renovate's playwright monorepo group, so the existing branch picks the image up. The image gets the same 3-day release-age wait as the npm packages: without it the image PR arrives alone, days before @playwright/test may join it, and e2e fails meanwhile (PR 51, Dec 2026).",
       "matchPackageNames": ["@playwright/test", "playwright", "playwright-core", "mcr.microsoft.com/playwright"],
-      "groupName": "playwright monorepo"
+      "groupName": "playwright monorepo",
+      "minimumReleaseAge": "3 days"
     }
   ]
 }
