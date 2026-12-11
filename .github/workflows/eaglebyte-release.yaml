@@ -113,7 +113,21 @@ jobs:
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Sign (keyless, by digest)
-        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+        # Retried: signing posts to Sigstore's public Fulcio and Rekor, which now and then answer with a
+        # 5xx or a timeout (Rekor 500 on littlelink-server 2026-12-11, timestamp timeout on boreiq
+        # 2026-12-06), and one blip should not cost a release. A retry after a partial success only adds
+        # a second valid signature to the same digest; a real auth or identity problem fails all three.
+        run: |
+          for attempt in 1 2 3; do
+            if cosign sign --yes "${IMAGE}@${DIGEST}"; then
+              echo "signed on attempt ${attempt}"
+              exit 0
+            fi
+            echo "::warning::cosign sign attempt ${attempt} failed"
+            sleep $((attempt * 15))
+          done
+          echo "::error::cosign sign failed after 3 attempts"
+          exit 1
         env:
           IMAGE: ${{ env.IMAGE }}
           DIGEST: ${{ steps.build.outputs.digest }}
