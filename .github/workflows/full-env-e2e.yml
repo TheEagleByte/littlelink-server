@@ -24,6 +24,22 @@ jobs:
         env:
           CI: true
 
+      - name: Match browsers to @playwright/test
+        # The image ships browsers for its own Playwright version. When the
+        # lockfile moves @playwright/test ahead of the image (lockfile
+        # maintenance, or a lock-only bump like PRs 13, 51, 63 and 64),
+        # the runner looks for a browser build the image doesn't have and
+        # every test fails with "Executable doesn't exist". This step is a
+        # no-op when they match and downloads only the missing headless
+        # shell when they don't. The browsers path is copied by symlink into
+        # a writable folder because the job runs as uid 1001.
+        run: |
+          dir="$HOME/ms-playwright"
+          mkdir -p "$dir"
+          for d in /ms-playwright/*; do [ -e "$dir/$(basename "$d")" ] || ln -s "$d" "$dir/"; done
+          echo "PLAYWRIGHT_BROWSERS_PATH=$dir" >> "$GITHUB_ENV"
+          PLAYWRIGHT_BROWSERS_PATH="$dir" yarn playwright install chromium --only-shell
+
       - name: Build
         run: yarn build
         env:
